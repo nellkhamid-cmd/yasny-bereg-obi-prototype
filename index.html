@@ -74,8 +74,8 @@ if (window.YM_ID) {
 <main>
   <section class="hero" id="top">
     <picture class="hero__media">
-      <source media="(min-width: 768px)" srcset="assets/img/district-day-1920.webp">
-      <img src="assets/img/district-day-mobile-900.webp" alt="Дома Ясного берега на зимнем берегу Оби" width="900" height="1600" fetchpriority="high">
+      <source media="(min-width: 768px)" srcset="assets/img/hero-panorama-1920.webp">
+      <img src="assets/img/hero-panorama-mobile-900.webp" alt="Панорама Ясного берега зимой" width="900" height="1600" fetchpriority="high">
     </picture>
     <div class="hero__shade"></div>
     <div class="hero__glow" aria-hidden="true"></div>
@@ -86,7 +86,10 @@ if (window.YM_ID) {
         <h1>Квартира у Оби — и целый квартал для вашей жизни</h1>
         <p class="hero__lead">Собственная набережная почти 1 км, парк в центре квартала и центр Новосибирска в 7 минутах на автомобиле.</p>
         <div class="cta">
-          <button class="btn btn--lg" type="button" data-open-tour>Посмотреть квартал вживую<span class="arrow" aria-hidden="true"></span></button>
+          <div class="cta__buttons">
+            <button class="btn btn--lg" type="button" data-open-tour>Посмотреть квартал вживую<span class="arrow" aria-hidden="true"></span></button>
+            <button class="btn btn--lg btn--white" type="button" data-open-apartment>Подобрать квартиру<span class="arrow" aria-hidden="true"></span></button>
+          </div>
           <p class="cta__note">Покажем набережную, парк, готовые дома и демо-этаж.</p>
         </div>
       </div>
@@ -228,8 +231,9 @@ if (window.YM_ID) {
   </div>
 </footer>
 
-<div class="dock" aria-label="Быстрое действие">
-  <button class="btn" type="button" data-open-tour>Посмотреть квартал вживую<span class="arrow" aria-hidden="true"></span></button>
+<div class="dock" aria-label="Быстрые действия">
+  <button class="btn" type="button" data-open-tour>На экскурсию<span class="arrow" aria-hidden="true"></span></button>
+  <button class="btn btn--white" type="button" data-open-apartment>Подобрать квартиру<span class="arrow" aria-hidden="true"></span></button>
 </div>
 
 <dialog class="modal" id="tour-modal" aria-labelledby="tour-modal-title">
@@ -237,6 +241,13 @@ if (window.YM_ID) {
   <h2 class="form__title" id="tour-modal-title">Приезжайте посмотреть квартал</h2>
   <p class="form__lead">Покажем готовые дома, двор и набережную, расскажем о квартирах. Офис продаж: ул. Ясный берег, 12.</p>
   <div data-form-mount="modal"></div>
+</dialog>
+
+<dialog class="modal" id="apartment-modal" aria-labelledby="apartment-modal-title">
+  <button class="modal__close" type="button" data-close-apartment aria-label="Закрыть"><span class="x" aria-hidden="true"></span></button>
+  <h2 class="form__title" id="apartment-modal-title">Подберём квартиру для вас</h2>
+  <p class="form__lead">Выберите формат и оставьте контакты — менеджер подготовит подборку планировок и свяжется с вами.</p>
+  <div data-form-mount="apartment"></div>
 </dialog>
 
 <template id="tour-form-template">
@@ -262,6 +273,26 @@ if (window.YM_ID) {
       <h2 class="form__title" tabindex="-1">Ждём вас</h2>
       <p class="form__lead">Менеджер подтвердит дату и время. Адрес: ул. Ясный берег, 12.</p>
       <a class="btn btn--block btn--lg" href="https://yandex.ru/maps/?text=Новосибирск,%20ул.%20Ясный%20берег,%2012" target="_blank" rel="noopener" data-route>Построить маршрут<span class="arrow" aria-hidden="true"></span></a>
+    </div>
+  </form>
+</template>
+<template id="apartment-form-template">
+  <form class="lead-form" data-apartment-form novalidate>
+    <div class="form-view">
+      <label class="field"><span>Какая квартира интересна</span><select name="apartment"><option value="Пока не знаю">Пока не знаю</option><option value="1С">1С</option><option value="2С">2С</option><option value="3С">3С</option><option value="4С">4С</option></select></label>
+      <label class="field"><span>Имя</span><input type="text" name="name" autocomplete="given-name" maxlength="60"></label>
+      <label class="field"><span>Телефон</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required><em class="field__err">Введите номер телефона полностью</em></label>
+      <label class="field"><span>Как удобнее связаться</span><select name="contact"><option value="Позвонить">Позвонить</option><option value="Telegram">Telegram</option><option value="MAX">MAX</option><option value="WhatsApp">WhatsApp</option></select></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>Я согласен с <a href="https://groupmeta.ru/agreement/" target="_blank" rel="noopener">условиями обработки персональных данных</a> и <a href="https://groupmeta.ru/privacy-policy/" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
+      <em class="consent__err">Нужно согласие на обработку данных</em>
+      <label class="consent consent--ads"><input type="checkbox" name="ads_consent"><span>Я согласен на получение рекламной и информационной рассылки</span></label>
+      <button class="btn btn--block btn--lg" type="submit">Получить подборку квартир</button>
+      <p class="form__error" role="alert" hidden>Не удалось отправить заявку. Попробуйте ещё раз.</p>
+    </div>
+    <div class="thanks" hidden>
+      <span class="thanks__mark" aria-hidden="true"></span>
+      <h2 class="form__title" tabindex="-1">Спасибо</h2>
+      <p class="form__lead">Менеджер подготовит подборку планировок и свяжется с вами выбранным способом.</p>
     </div>
   </form>
 </template>

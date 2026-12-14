@@ -2,6 +2,7 @@
   'use strict';
   const demoMode = new URLSearchParams(location.search).get('demo') === '1';
   const modal = document.getElementById('tour-modal');
+  const apartmentModal = document.getElementById('apartment-modal');
   const snow = document.querySelector('.snow');
   if (snow && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let seed = 2026;
@@ -22,6 +23,7 @@
     }
   }
   const template = document.getElementById('tour-form-template');
+  const apartmentTemplate = document.getElementById('apartment-form-template');
   const params = new URLSearchParams(location.search);
   const utm = {};
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'].forEach(key => {
@@ -50,6 +52,29 @@
     document.documentElement.classList.remove('is-locked');
   }
 
+  function openApartment() {
+    if (!apartmentModal.open) {
+      goal('area_apartment_click');
+      if (typeof apartmentModal.showModal === 'function') apartmentModal.showModal();
+      else apartmentModal.setAttribute('open', '');
+      document.documentElement.classList.add('is-locked');
+      apartmentModal.scrollTop = 0;
+    }
+  }
+
+  function closeApartment() {
+    if (typeof apartmentModal.close === 'function') apartmentModal.close();
+    else apartmentModal.removeAttribute('open');
+    document.documentElement.classList.remove('is-locked');
+  }
+
+  document.querySelectorAll('[data-open-apartment]').forEach(button => button.addEventListener('click', openApartment));
+  apartmentModal.querySelector('[data-close-apartment]').addEventListener('click', closeApartment);
+  apartmentModal.addEventListener('click', event => {
+    if (event.target === apartmentModal) closeApartment();
+  });
+  apartmentModal.addEventListener('close', () => document.documentElement.classList.remove('is-locked'));
+
   document.querySelectorAll('[data-open-tour]').forEach(button => button.addEventListener('click', openTour));
   modal.querySelector('[data-close]').addEventListener('click', closeTour);
   modal.addEventListener('click', event => {
@@ -72,7 +97,8 @@
     input.value = value;
   }
 
-  function initForm(form, mode) {
+  function initForm(form, mode, kind = 'tour') {
+    const isApartment = kind === 'apartment';
     const phone = form.elements.phone;
     const consent = form.elements.consent;
     const submit = form.querySelector('[type=submit]');
@@ -87,7 +113,7 @@
     form.addEventListener('input', () => {
       if (!started) {
         started = true;
-        goal('area_form_start');
+        goal(isApartment ? 'area_apartment_start' : 'area_form_start');
       }
     }, { once: true });
 
@@ -104,12 +130,12 @@
       const data = new FormData(form);
       const payload = {
         source_label: 'Квартира у Оби — неценовой оффер',
-        form: 'F1',
-        form_name: mode === 'modal' ? 'Экскурсия — модальное окно' : 'Экскурсия — четвёртый экран',
+        form: isApartment ? 'F2' : 'F1',
+        form_name: isApartment ? 'Подбор квартиры — модальное окно' : (mode === 'modal' ? 'Экскурсия — модальное окно' : 'Экскурсия — четвёртый экран'),
         name: data.get('name') || '',
         phone: phone.value.replace(/\D/g, ''),
         apartment: data.get('apartment'),
-        when: data.get('when'),
+        when: data.get('when') || data.get('contact') || '',
         pd_consent: true,
         ads_consent: data.get('ads_consent') === 'on',
         creative_platform: utm.utm_content || '',
@@ -125,13 +151,13 @@
           console.info('[demo] Заявка не отправлялась', payload);
         } else {
           await window.ctSendLead({
-            subject: 'Экскурсия по кварталу — Квартира у Оби',
+            subject: isApartment ? 'Подбор квартиры — Квартира у Оби' : 'Экскурсия по кварталу — Квартира у Оби',
             name: payload.name,
             phone: payload.phone,
             comment: `Квартира: ${payload.apartment}. Когда: ${payload.when}. ${payload.form_name}. UTM: ${JSON.stringify(payload.utm)}`
           });
         }
-        goal('area_tour_submit');
+        goal(isApartment ? 'area_apartment_submit' : 'area_tour_submit');
         goal('form_send');
         goal('lead_send');
         form.querySelector('.form-view').hidden = true;
@@ -142,15 +168,17 @@
         console.error(requestError);
         error.hidden = false;
         submit.disabled = false;
-        submit.textContent = 'Записаться на экскурсию';
+        submit.textContent = isApartment ? 'Получить подборку квартир' : 'Записаться на экскурсию';
       }
     });
   }
 
   document.querySelectorAll('[data-form-mount]').forEach(mount => {
-    const form = template.content.firstElementChild.cloneNode(true);
+    const isApartment = mount.dataset.formMount === 'apartment';
+    const source = isApartment ? apartmentTemplate : template;
+    const form = source.content.firstElementChild.cloneNode(true);
     mount.appendChild(form);
-    initForm(form, mount.dataset.formMount);
+    initForm(form, mount.dataset.formMount, isApartment ? 'apartment' : 'tour');
   });
 
   document.addEventListener('click', event => {
@@ -173,4 +201,5 @@
   }
 
   if (location.hash === '#tour') openTour();
+  if (location.hash === '#apartment') openApartment();
 })();
